@@ -162,7 +162,9 @@ actor WebSocketTransport: Transport {
                 if await openTcs.trySetResult(.failure(error ?? SignalRError.connectionAborted)) == true {
                     receiveTask?.cancel() // Cancel the receive task
                 } else {
-                    await receiveTask?.value // Wait for the receive task to complete
+                    if #available(iOS 17.0, macOS 14.0, *) {
+                        await receiveTask?.value // Wait for the receive task to complete
+                    }
                     await onClose?(error) // Call the close handler
                 }
             }
