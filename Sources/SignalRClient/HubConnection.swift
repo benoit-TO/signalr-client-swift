@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 import Foundation
+import Combine
 
 public actor HubConnection {
     private static let defaultTimeout: TimeInterval = 30
@@ -25,7 +26,7 @@ public actor HubConnection {
     private var receivedHandshakeResponse: Bool = false
     private var invocationId: Int = 0
     private var messageBuffer: MessageBuffer? = nil
-    private var connectionStatus: HubConnectionState = .Stopped
+    @Published private var connectionStatus: HubConnectionState = .Stopped
     private var stopping: Bool = false
     private var stopDuringStartError: Error?
     private nonisolated(unsafe) var handshakeResolver: ((HandshakeResponseMessage) -> Void)?
@@ -38,6 +39,10 @@ public actor HubConnection {
     private var startTask: Task<Void, Error>?
     private var startSuccessfully = false
     private var reconnectDelayTask: Task<Void, Never>?
+    
+    public var connectionStatusPublisher: AnyPublisher<HubConnectionState, Never> {
+        $connectionStatus.eraseToAnyPublisher()
+    }
 
     internal init(connection: ConnectionProtocol,
                   logger: Logger,
