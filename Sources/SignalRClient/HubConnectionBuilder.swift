@@ -48,6 +48,14 @@ public class HubConnectionBuilder {
         return self
     }
 
+    /// Sets the maximum size, in bytes, of a single message accepted on the WebSocket transport.
+    /// Without it the platform default applies (1 MiB on Apple platforms) and larger frames are
+    /// dropped on the receiving side without surfacing an error to the sender.
+    public func withMaximumMessageSize(maximumMessageSize: Int) -> HubConnectionBuilder {
+        self.httpConnectionOptions.maximumMessageSize = maximumMessageSize
+        return self
+    }
+
     public func withUrl(url: String) -> HubConnectionBuilder {
         self.url = url
         return self

@@ -17,11 +17,12 @@ actor WebSocketTransport: Transport {
     init(accessTokenFactory: (@Sendable () async throws -> String?)?,
          logger: Logger,
          headers: [String: String],
+         maximumMessageSize: Int? = nil,
          websocket: WebSocketConnection? = nil) {
         self.accessTokenFactory = accessTokenFactory
         self.logger = logger
         self.headers = headers
-        self.webSocketConnection = websocket ?? DefaultWebSocketConnection(logger: logger)
+        self.webSocketConnection = websocket ?? DefaultWebSocketConnection(logger: logger, maximumMessageSize: maximumMessageSize)
     }
 
     func onReceive(_ handler: OnReceiveHandler?) async {
@@ -97,7 +98,7 @@ actor WebSocketTransport: Transport {
             func onClose(_ handler: WebSocketTransport.OnCloseHander?) async {
             }
 
-            init(logger: Logger) {
+            init(logger: Logger, maximumMessageSize: Int?) {
             }
         }
     #else
@@ -113,8 +114,11 @@ actor WebSocketTransport: Transport {
 
             private var closed: Bool = false
 
-            init(logger: Logger) {
+            private let maximumMessageSize: Int?
+
+            init(logger: Logger, maximumMessageSize: Int?) {
                 self.logger = logger
+                self.maximumMessageSize = maximumMessageSize
             }
 
             func connect(request: URLRequest, transferFormat: TransferFormat) async throws {
@@ -124,6 +128,14 @@ actor WebSocketTransport: Transport {
                 guard websocket != nil else {
                     throw SignalRError.failedToStartConnection("(WebSockets transport) WebSocket is nil")
                 }
+
+                // Must be set before resume(). This is a receive-side buffer limit: without it the
+                // platform default (1 MiB) applies and any larger frame fails with POSIX error 40
+                // "Message too long" on the receiving peer, while the sender sees nothing.
+                if let maximumMessageSize = maximumMessageSize {
+                    websocket!.maximumMessageSize = maximumMessageSize
+                }
+                logger.log(level: .debug, message: "(WebSockets transport) Maximum message size: \(websocket!.maximumMessageSize) bytes.")
 
                 websocket!.resume() // connect but it won't throw even failure
 

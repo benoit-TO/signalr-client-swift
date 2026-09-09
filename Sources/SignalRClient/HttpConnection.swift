@@ -25,6 +25,10 @@ public struct HttpConnectionOptions {
     public var headers: [String: String]?
     public var timeout: TimeInterval?
     public var logMessageContent: Bool?
+    /// Maximum size, in bytes, of a single message the client accepts on the WebSocket transport.
+    /// `nil` keeps the platform default (1 MiB on Apple platforms), which silently drops any larger
+    /// frame on the receiving side. Set it to the ceiling the server infrastructure actually allows.
+    public var maximumMessageSize: Int?
     var webSocket: AnyObject? // Placeholder for WebSocket type
     var eventSource: EventSourceAdaptor?
     var useStatefulReconnect: Bool? // Not supported yet
@@ -490,7 +494,8 @@ actor HttpConnection: ConnectionProtocol {
             return WebSocketTransport(
                 accessTokenFactory: accessTokenFactory,
                 logger: logger,
-                headers: options.headers ?? [:]
+                headers: options.headers ?? [:],
+                maximumMessageSize: options.maximumMessageSize
             )
         case .serverSentEvents:
             let accessToken = await self.httpClient.accessToken
