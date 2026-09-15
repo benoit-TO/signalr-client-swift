@@ -424,6 +424,16 @@ public actor HubConnection {
             await reconnectDelayTask?.value
             reconnectDelayTask = nil
 
+            // stop() during the delay has already completed the close (state Stopped,
+            // `stopping` reset to false) — see stopInternal(). Testing `stopping` alone
+            // here would revive a stopped connection: the loop would flip it back to
+            // Reconnecting and retry forever, past the caller's stop(). TS parity:
+            // `_connectionState !== Reconnecting` ends the loop.
+            if (connectionStatus == .Stopped) {
+                logger.log(level: .debug, message: "Connection stopped during reconnect delay. Done reconnecting.")
+                return
+            }
+
             retryCount += 1
             elapsed = Double(DispatchTime.now().uptimeNanoseconds - startTime.uptimeNanoseconds) / 1_000_000_000
         }

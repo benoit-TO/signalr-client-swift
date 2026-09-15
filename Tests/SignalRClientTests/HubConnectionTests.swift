@@ -449,6 +449,63 @@ final class HubConnectionTests: XCTestCase {
         await fulfillment(of: [reconnectedExpectation], timeout: 1.0)
     }
 
+    /// stop() landing while the reconnect loop sleeps between two attempts must END the
+    /// loop. It used to complete the close (state Stopped, `stopping` back to false) and
+    /// leave the loop alive: the next iteration flipped the connection back to
+    /// Reconnecting and kept retrying forever, past the caller's stop() — a zombie that
+    /// hammered negotiate every retry with whatever token factory was left.
+    func testStop_DuringReconnectDelayEndsTheLoop() async throws {
+        hubConnection = HubConnection(
+            connection: mockConnection,
+            logger: Logger(logLevel: .debug, logHandler: logHandler),
+            hubProtocol: hubProtocol,
+            retryPolicy: DefaultRetryPolicy(retryDelays: [0.3, 0.3, 0.3]),
+            serverTimeout: nil,
+            keepAliveInterval: nil,
+            statefulReconnectBufferSize: nil
+        )
+
+        let sendExpectation = XCTestExpectation(description: "send() should be called")
+        var sendCount = 0
+        mockConnection.onSend = { data in
+            if (sendCount == 0) {
+                Task { await self.hubConnection.processIncomingData(.string(self.successHandshakeResponse)) }
+            } else {
+                Task { await self.hubConnection.processIncomingData(.string(self.errorHandshakeResponse)) }
+            }
+            sendCount += 1
+            sendExpectation.fulfill()
+        }
+
+        var openCount = 0
+        mockConnection.onStart = { openCount += 1 }
+
+        let startTask = Task { try await hubConnection.start() }
+        defer { startTask.cancel() }
+        await fulfillment(of: [sendExpectation], timeout: 1.0)
+        await whenTaskWithTimeout(startTask, timeout: 1.0)
+
+        // Drop the connection: the loop retries once (fails), then sleeps 0.3 s.
+        let handleCloseTask = Task { await hubConnection.handleConnectionClose(error: nil) }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        let stateBeforeStop = await hubConnection.state()
+        XCTAssertEqual(stateBeforeStop, HubConnectionState.Reconnecting)
+        let openCountAtStop = openCount
+
+        // stop() lands inside the delay.
+        await hubConnection.stop()
+        let stateAfterStop = await hubConnection.state()
+        XCTAssertEqual(stateAfterStop, HubConnectionState.Stopped)
+
+        // Let every pending delay elapse: no further attempt may follow, and the loop
+        // must have returned rather than re-entered.
+        await handleCloseTask.value
+        try await Task.sleep(nanoseconds: 800_000_000)
+        XCTAssertEqual(openCount, openCountAtStop, "the reconnect loop kept retrying after stop()")
+        let finalState = await hubConnection.state()
+        XCTAssertEqual(finalState, HubConnectionState.Stopped)
+    }
+
     func testReconnect_CustomPolicy() async throws {
         class CustomRetryPolicy: RetryPolicy, @unchecked Sendable {
             func nextRetryInterval(retryContext: SignalRClient.RetryContext) -> TimeInterval? {
