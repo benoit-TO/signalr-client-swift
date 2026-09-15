@@ -22,7 +22,7 @@ class LongPollingTransportTests: XCTestCase {
             mockId: "poll", method: .GET, url: "http://signalr.com/hub/chat"
         )
         await client.mock(mockId: "poll") { request in
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(nanoseconds: 100_000_000)
             return (
                 StringOrData.string("poll-result"),
                 HttpResponse(statusCode: 200)
@@ -31,13 +31,13 @@ class LongPollingTransportTests: XCTestCase {
         let t = Task {
             await lpt.poll(pollRequest: request)
         }
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
         logHandler.verifyLogged("polling")
         logHandler.verifyLogged("data received")
         logHandler.verifyLogged("poll-result")
         logHandler.verifyNotLogged("complete")
         t.cancel()
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
         logHandler.verifyLogged("complete")
         await t.value
         logHandler.verifyNotLogged("onclose event")
@@ -58,7 +58,7 @@ class LongPollingTransportTests: XCTestCase {
             mockId: "poll", method: .GET, url: "http://signalr.com/hub/chat"
         )
         await client.mock(mockId: "poll") { request in
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(nanoseconds: 100_000_000)
             return (
                 StringOrData.string("poll-result"),
                 HttpResponse(statusCode: 200)
@@ -67,13 +67,13 @@ class LongPollingTransportTests: XCTestCase {
         let t = Task {
             await lpt.poll(pollRequest: request)
         }
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
         logHandler.verifyLogged("polling")
         logHandler.verifyLogged("data received")
         logHandler.verifyLogged("poll-result")
         logHandler.verifyNotLogged("complete")
         await lpt.SetRunning(running: false)
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
         logHandler.verifyLogged("complete")
         await t.value
         logHandler.verifyLogged("onclose event")
@@ -93,7 +93,7 @@ class LongPollingTransportTests: XCTestCase {
             mockId: "poll", method: .GET, url: "http://signalr.com/hub/chat"
         )
         await client.mock(mockId: "poll") { request in
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(nanoseconds: 100_000_000)
             return (
                 StringOrData.string("poll-result"),
                 HttpResponse(statusCode: 204)
@@ -102,7 +102,7 @@ class LongPollingTransportTests: XCTestCase {
         let t = Task {
             await lpt.poll(pollRequest: request)
         }
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
         logHandler.verifyLogged("polling")
         logHandler.verifyLogged("terminated")
         logHandler.verifyNotLogged("data received")
@@ -125,7 +125,7 @@ class LongPollingTransportTests: XCTestCase {
             mockId: "poll", method: .GET, url: "http://signalr.com/hub/chat"
         )
         await client.mock(mockId: "poll") { request in
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(nanoseconds: 100_000_000)
             return (
                 StringOrData.string("poll-result"),
                 HttpResponse(statusCode: 222)
@@ -134,7 +134,7 @@ class LongPollingTransportTests: XCTestCase {
         let t = Task {
             await lpt.poll(pollRequest: request)
         }
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
         logHandler.verifyLogged("polling")
         logHandler.verifyNotLogged("data received")
         logHandler.verifyNotLogged("poll-result")
@@ -142,7 +142,7 @@ class LongPollingTransportTests: XCTestCase {
         let err = await lpt.closeError as? SignalRError
         XCTAssertEqual(err, SignalRError.unexpectedResponseCode(222))
         t.cancel()
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
         logHandler.verifyLogged("complete")
         await t.value
     }
@@ -161,19 +161,19 @@ class LongPollingTransportTests: XCTestCase {
             mockId: "poll", method: .GET, url: "http://signalr.com/hub/chat"
         )
         await client.mock(mockId: "poll") { request in
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(nanoseconds: 100_000_000)
             return (StringOrData.string(""), HttpResponse(statusCode: 200))
         }
         let t = Task {
             await lpt.poll(pollRequest: request)
         }
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
         logHandler.verifyLogged("polling")
         logHandler.verifyLogged("timed out")
         logHandler.verifyNotLogged("data received")
         logHandler.verifyNotLogged("complete")
         t.cancel()
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
         logHandler.verifyLogged("complete")
         await t.value
     }
@@ -197,13 +197,13 @@ class LongPollingTransportTests: XCTestCase {
         let t = Task {
             await lpt.poll(pollRequest: request)
         }
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
         logHandler.verifyLogged("polling")
         logHandler.verifyLogged("timed out")
         logHandler.verifyNotLogged("data received")
         logHandler.verifyNotLogged("complete")
         t.cancel()
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
         logHandler.verifyLogged("complete")
         await t.value
     }
@@ -227,7 +227,7 @@ class LongPollingTransportTests: XCTestCase {
         let t = Task {
             await lpt.poll(pollRequest: request)
         }
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
         logHandler.verifyLogged("polling")
         logHandler.verifyLogged("complete")
         let err = await lpt.closeError as? SignalRError
@@ -250,7 +250,7 @@ class LongPollingTransportTests: XCTestCase {
         await lpt.SetUrl(url: "http://abc")
         await client.mock(mockId: "string") { request in
             XCTAssertEqual(request.content, StringOrData.string("stringbody"))
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(nanoseconds: 100_000_000)
             return (
                 StringOrData.string(""),
                 HttpResponse(statusCode: 200)
@@ -273,7 +273,7 @@ class LongPollingTransportTests: XCTestCase {
         await lpt.SetUrl(url: "http://abc")
         await client.mock(mockId: "string") { request in
             XCTAssertEqual(request.content, StringOrData.string("stringbody"))
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(nanoseconds: 100_000_000)
             return (
                 StringOrData.string(""),
                 HttpResponse(statusCode: 403)
@@ -306,7 +306,7 @@ class LongPollingTransportTests: XCTestCase {
         await lpt.SetUrl(url: "http://abc")
         await client.mock(mockId: "stop200") { request in
             XCTAssertEqual(request.method, .DELETE)
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(nanoseconds: 100_000_000)
             return (
                 StringOrData.string(""),
                 HttpResponse(statusCode: 200)
@@ -314,7 +314,7 @@ class LongPollingTransportTests: XCTestCase {
         }
         await client.mock(mockId: "stop404") { request in
             XCTAssertEqual(request.method, .DELETE)
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(nanoseconds: 100_000_000)
             return (
                 StringOrData.string(""),
                 HttpResponse(statusCode: 404)
@@ -323,7 +323,7 @@ class LongPollingTransportTests: XCTestCase {
 
         await client.mock(mockId: "stop300") { request in
             XCTAssertEqual(request.method, .DELETE)
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(nanoseconds: 100_000_000)
             return (
                 StringOrData.string(""),
                 HttpResponse(statusCode: 300)
@@ -357,7 +357,7 @@ class LongPollingTransportTests: XCTestCase {
         )
         await lpt.onClose { err in }
         await client.mock(mockId: "connect") { request in
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(nanoseconds: 100_000_000)
             return (
                 StringOrData.string(""),
                 HttpResponse(statusCode: 200)
@@ -365,7 +365,7 @@ class LongPollingTransportTests: XCTestCase {
         }
         await lpt.SetMockId(mockId: "connect")
         try await lpt.connect(url: "url", transferFormat: .text)
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
 
         let running = await lpt.running
         XCTAssertTrue(running)
@@ -383,7 +383,7 @@ class LongPollingTransportTests: XCTestCase {
         )
         await lpt.onClose { err in }
         await client.mock(mockId: "connect") { request in
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(nanoseconds: 100_000_000)
             return (
                 StringOrData.string(""),
                 HttpResponse(statusCode: 404)
@@ -391,7 +391,7 @@ class LongPollingTransportTests: XCTestCase {
         }
         await lpt.SetMockId(mockId: "connect")
         try await lpt.connect(url: "url", transferFormat: .text)
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(nanoseconds: 300_000_000)
 
         let running = await lpt.running
         XCTAssertFalse(running)

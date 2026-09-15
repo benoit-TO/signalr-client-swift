@@ -25,11 +25,11 @@
                 throw SignalRError.eventSourceFailedToConnect
             }
             Task {
-                try await Task.sleep(for: .milliseconds(100))
+                try await Task.sleep(nanoseconds: 100_000_000)
                 if sendMessage {
                     await self.messageHandler?("123")
                 }
-                try await Task.sleep(for: .milliseconds(200))
+                try await Task.sleep(nanoseconds: 200_000_000)
                 if disconnect {
                     await self.closeHandler?(SignalRError.connectionAborted)
                 }
@@ -166,7 +166,7 @@
             await sse.SetUrl(url: "http://abc")
             await client.mock(mockId: "string") { request in
                 XCTAssertEqual(request.content, StringOrData.string("stringbody"))
-                try await Task.sleep(for: .milliseconds(100))
+                try await Task.sleep(nanoseconds: 100_000_000)
                 return (
                     StringOrData.string(""),
                     HttpResponse(statusCode: 200)
@@ -182,7 +182,7 @@
             let stream: AsyncStream<Int> = AsyncStream { continuition in
                 Task {
                     for i in 0 ... 99 {
-                        try await Task.sleep(for: .microseconds(100))
+                        try await Task.sleep(nanoseconds: 100_000)
                         continuition.yield(i)
                     }
                     continuition.finish()

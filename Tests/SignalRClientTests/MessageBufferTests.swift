@@ -44,7 +44,7 @@ class MessageBufferTest: XCTestCase {
         async let eq1 = buffer.enqueue(content: .string("1"))
         async let eq2 = buffer.enqueue(content: .string("2"))
 
-        try await Task.sleep(for: .microseconds(10))
+        try await Task.sleep(nanoseconds: 10_000)
         try await buffer.TryDequeue() // 1234567890
         try await buffer.TryDequeue() // 1
         try await buffer.TryDequeue() // 2
@@ -66,22 +66,22 @@ class MessageBufferTest: XCTestCase {
         expect3.isInverted = true
 
         try await buffer.enqueue(content: .string("1234567890")) //10
-        try await Task.sleep(for: .microseconds(10)) 
+        try await Task.sleep(nanoseconds: 10_000) 
         let t1 = Task { 
             try await buffer.enqueue(content: .string("1"))
             expect1.fulfill()
         }// 11
-        try await Task.sleep(for: .microseconds(10))
+        try await Task.sleep(nanoseconds: 10_000)
         let t2 = Task { 
             try await buffer.enqueue(content: .string("2")) 
             expect2.fulfill()
         }// 12
-        try await Task.sleep(for: .microseconds(10))
+        try await Task.sleep(nanoseconds: 10_000)
         let t3 = Task {
             try await buffer.enqueue(content: .string("123456789")) 
             expect3.fulfill()
         }// 21
-        try await Task.sleep(for: .microseconds(10))
+        try await Task.sleep(nanoseconds: 10_000)
 
         try await buffer.TryDequeue() // 1234567890
         try await buffer.TryDequeue() // 1
@@ -122,7 +122,7 @@ class MessageBufferTest: XCTestCase {
     func testWaitToDequeueFirst() async throws {
         let buffer = getTestMessageBuffer(bufferSize: 100)
         async let dqueue: Bool = try await buffer.WaitToDequeue()
-        try await Task.sleep(for: .milliseconds(10))
+        try await Task.sleep(nanoseconds: 10_000_000)
 
         try await buffer.enqueue(content: .string("test"))
         try await buffer.enqueue(content: .string("test2"))
@@ -137,7 +137,7 @@ class MessageBufferTest: XCTestCase {
         let buffer = getTestMessageBuffer(bufferSize: 100)
         async let dqueue1: Bool = try await buffer.WaitToDequeue()
         async let dqueue2: Bool = try await buffer.WaitToDequeue()
-        try await Task.sleep(for: .milliseconds(10))
+        try await Task.sleep(nanoseconds: 10_000_000)
 
         try await buffer.enqueue(content: .string("test"))
 
@@ -166,7 +166,7 @@ class MessageBufferTest: XCTestCase {
 
         // wait here
         async let dq = try await buffer.WaitToDequeue()
-        try await Task.sleep(for: .milliseconds(10))
+        try await Task.sleep(nanoseconds: 10_000_000)
         Task {
             try await buffer.ResetDequeue()
         }

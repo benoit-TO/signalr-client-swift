@@ -9,7 +9,7 @@ class TaskCompletionSourceTests: XCTestCase {
     func testSetVarAfterWait() async throws {
         let tcs = TaskCompletionSource<Bool>()
         let t = Task {
-            try await Task.sleep(for: .seconds(1))
+            try await Task.sleep(nanoseconds: 1_000_000_000)
             let set = await tcs.trySetResult(.success(true))
             XCTAssertTrue(set)
         }
@@ -35,7 +35,7 @@ class TaskCompletionSourceTests: XCTestCase {
     func testSetException() async throws {
         let tcs = TaskCompletionSource<Bool>()
         let t = Task {
-            try await Task.sleep(for: .seconds(1))
+            try await Task.sleep(nanoseconds: 1_000_000_000)
             let set = await tcs.trySetResult(
                 .failure(SignalRError.noHandshakeMessageReceived))
             XCTAssertTrue(set)
@@ -57,7 +57,7 @@ class TaskCompletionSourceTests: XCTestCase {
         let tcs = TaskCompletionSource<Bool>()
 
         let t = Task {
-            try await Task.sleep(for: .seconds(1))
+            try await Task.sleep(nanoseconds: 1_000_000_000)
             var set = await tcs.trySetResult(.success(true))
             XCTAssertTrue(set)
             set = await tcs.trySetResult(.success(false))
@@ -91,7 +91,7 @@ class TaskCompletionSourceTests: XCTestCase {
         let counter = Counter(value: 0)
         for tcs in tcss {
             Task {
-                try await Task.sleep(for: .microseconds(10))
+                try await Task.sleep(nanoseconds: 10_000)
                 try await tcs.task()
                 let c = await counter.increase(delta: 1)
                 if c == total {
@@ -103,8 +103,7 @@ class TaskCompletionSourceTests: XCTestCase {
 
         for (i, tcs) in tcss.enumerated() {
             Task {
-                try await Task.sleep(
-                    for: .microseconds(i % 2 == 0 ? 5 : 15))
+                try await Task.sleep(nanoseconds: i % 2 == 0 ? 5_000 : 15_000)
                 _ = await tcs.trySetResult(.success(()))
             }
         }
